@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!--
+Copyright 2026 ros-controls
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="gearmotor">
+  <xacro:arg name="tier" default="2"/>
+
+  <link name="base_link"/>
+  <link name="motor_link"/>
+  <link name="range_link"/>
+
+  <joint name="motor_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="motor_link"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="range_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="range_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0.0" upper="2.0" effort="0" velocity="0"/>
+  </joint>
+
+  <ros2_control name="gearmotor" type="system">
+    <hardware>
+      <xacro:if value="${'$(arg tier)' == '2'}">
+        <plugin>zenbedded::ZenbeddedHardware</plugin>
+        <param name="zenoh_endpoint">tcp/127.0.0.1:7447</param>
+        <param name="state_topic">zenbedded/gearmotor/state</param>
+        <param name="command_topic">zenbedded/gearmotor/cmd</param>
+        <param name="schema_path">$(find zenbedded_blackpill_gearmotor)/config/interface_schema.yaml</param>
+      </xacro:if>
+      <xacro:if value="${'$(arg tier)' == '1'}">
+        <plugin>joint_command_topic_hardware_interface/JointCommandTopicSystem</plugin>
+        <param name="joint_states_topic">/zenbedded/gearmotor/joint_states</param>
+        <param name="joint_commands_topic">/zenbedded/gearmotor/joint_commands</param>
+        <param name="trigger_joint_command_threshold">-1</param>
+      </xacro:if>
+    </hardware>
+    <joint name="motor_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="range_joint">
+      <state_interface name="position"/>
+    </joint>
+  </ros2_control>
+</robot>

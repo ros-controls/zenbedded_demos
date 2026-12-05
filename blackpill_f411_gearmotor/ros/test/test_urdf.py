@@ -33,7 +33,7 @@ def hardware(tier):
 
 def test_tier2_plugin():
     plugin, params = hardware(2)
-    assert plugin == "zenbedded::ZenbeddedHardware"
+    assert plugin == "zenbedded_hardware_interface/ZenbeddedHardware"
     assert params["zenoh_endpoint"] == "tcp/127.0.0.1:7447"
     assert params["state_topic"] == "zenbedded/gearmotor/state"
     assert params["command_topic"] == "zenbedded/gearmotor/cmd"

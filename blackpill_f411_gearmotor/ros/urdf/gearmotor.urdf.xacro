@@ -37,7 +37,7 @@ limitations under the License.
   <ros2_control name="gearmotor" type="system">
     <hardware>
       <xacro:if value="${'$(arg tier)' == '2'}">
-        <plugin>zenbedded::ZenbeddedHardware</plugin>
+        <plugin>zenbedded_hardware_interface/ZenbeddedHardware</plugin>
         <param name="zenoh_endpoint">tcp/127.0.0.1:7447</param>
         <param name="state_topic">zenbedded/gearmotor/state</param>
         <param name="command_topic">zenbedded/gearmotor/cmd</param>

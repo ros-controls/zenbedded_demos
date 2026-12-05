@@ -1,0 +1,48 @@
+/*
+ * Copyright 2026 ros-controls
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/delete-node/ &pwm4;
+
+/ {
+	zephyr,user {
+		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+		dir-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&timers4 {
+	qdec: qdec {
+		compatible = "st,stm32-qdec";
+		status = "okay";
+		pinctrl-0 = <&tim4_ch1_pb6 &tim4_ch2_pb7>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>;
+		st,counts-per-revolution = <64>;
+		st,input-filter-level = <4>;
+	};
+};
+
+&timers1 {
+	status = "okay";
+
+	pwm1: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim1_ch1_pa8>;
+		pinctrl-names = "default";
+	};
+};
+
+&i2c1 {
+	vl53l0x: vl53l0x@29 {
+		compatible = "st,vl53l0x";
+		reg = <0x29>;
+	};
+};
+
+&spi1 {
+	status = "disabled";
+};

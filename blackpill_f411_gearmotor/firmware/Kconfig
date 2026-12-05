@@ -1,0 +1,42 @@
+# Copyright 2026 ros-controls
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Black Pill gearmotor"
+
+config GEARMOTOR_CONTROL_HZ
+	int "Control loop rate in Hz"
+	default 1000
+
+config GEARMOTOR_PUBLISH_HZ
+	int "State publish rate in Hz"
+	default 100
+
+config GEARMOTOR_CMD_TIMEOUT_MS
+	int "Stop the motor when no command arrives for this long, in ms"
+	default 100
+
+config GEARMOTOR_VELOCITY_WINDOW_MS
+	int "Velocity estimator window in ms"
+	default 20
+
+config GEARMOTOR_PID_KP_MILLI
+	int "PID proportional gain, times 1000"
+	default 500
+
+config GEARMOTOR_PID_KI_MILLI
+	int "PID integral gain, times 1000"
+	default 2000
+
+config GEARMOTOR_PID_KD_MILLI
+	int "PID derivative gain, times 1000"
+	default 0
+
+config GEARMOTOR_ENCODER_INVERT
+	bool "Invert the encoder count direction"
+	default n
+
+config GEARMOTOR_MOTOR_ENABLE
+	bool "Drive the motor"
+	default n
+
+source "Kconfig.zephyr"

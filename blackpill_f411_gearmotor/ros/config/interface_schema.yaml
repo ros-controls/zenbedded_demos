@@ -1,0 +1,9 @@
+state_interfaces:
+  motor_joint:
+    position: float64
+    velocity: float64
+  range_joint:
+    position: float64
+command_interfaces:
+  motor_joint:
+    velocity: float64

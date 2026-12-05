@@ -1,6 +1,9 @@
 services:
   dev:
-    image: ghcr.io/ros-controls/zenbedded/zenbedded-dev:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: zenbedded-blackpill-gearmotor-dev:local
     working_dir: /ws
     entrypoint: ["/ws/blackpill_f411_gearmotor/docker/entrypoint.sh"]
     volumes:

@@ -21,6 +21,14 @@ manifest:
       revision: 68f2ff5a796419de7d2d15d4b22c2aa8940e743f
       path: modules/lib/zenbedded
       import: true
+    - name: topic_based_hardware_interfaces
+      remote: ros-controls
+      revision: 5809b66ba4fb7bab56909118cb9036a66ebdae94
+      path: colcon/src/topic_based_hardware_interfaces
+    - name: ros2_control_cmake
+      remote: ros-controls
+      revision: bf672aae7a9ae1fee1d3487d73b963055e786c29
+      path: colcon/src/ros2_control_cmake
 
   self:
     path: blackpill_f411_gearmotor

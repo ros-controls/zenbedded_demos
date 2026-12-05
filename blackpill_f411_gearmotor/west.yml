@@ -1,0 +1,25 @@
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: ros-controls
+      url-base: https://github.com/ros-controls
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.4.2
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32
+          - hal_st
+    - name: zenbedded
+      remote: ros-controls
+      revision: 68f2ff5a796419de7d2d15d4b22c2aa8940e743f
+      path: modules/lib/zenbedded
+      import: true
+
+  self:
+    path: blackpill_f411_gearmotor

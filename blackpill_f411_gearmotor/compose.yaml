@@ -1,0 +1,18 @@
+services:
+  dev:
+    image: ghcr.io/ros-controls/zenbedded/zenbedded-dev:latest
+    working_dir: /ws
+    entrypoint: ["/ws/blackpill_f411_gearmotor/docker/entrypoint.sh"]
+    volumes:
+      - .:/ws/blackpill_f411_gearmotor
+      - west-ws:/ws
+    environment:
+      - ZEPHYR_BASE=/ws/zephyr
+      - RMW_IMPLEMENTATION=rmw_zenoh_cpp
+    stdin_open: true
+    tty: true
+    network_mode: host
+    privileged: true
+
+volumes:
+  west-ws:

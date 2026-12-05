@@ -115,7 +115,7 @@ bool CommandWatchdog::expired(uint32_t accepted_count)
 
 double range_from_mm(int status, int32_t mm)
 {
-  if (status != 0 || mm > 2000) {
+  if (status != 0 || mm < 0 || mm > 2000) {
     return std::numeric_limits<double>::quiet_NaN();
   }
   return mm / 1000.0;

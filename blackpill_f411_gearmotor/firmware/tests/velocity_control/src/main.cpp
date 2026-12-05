@@ -72,6 +72,23 @@ ZTEST(velocity_control, test_pid_clamps_and_no_windup)
   zassert_true(out <= 0.0);
 }
 
+ZTEST(velocity_control, test_pid_recovers_promptly_after_integral_saturation)
+{
+  Pid pid({0.1, 10.0, 0.0}, 0.001);
+  double out = 0.0;
+  for (int i = 0; i < 2000; ++i) {
+    out = pid.update(5.0, 0.0);
+    if (i >= 100) {
+      zassert_equal(out, 1.0, "tick %d", i);
+    }
+  }
+  out = 1.0;
+  for (int i = 0; i < 50 && out > 0.0; ++i) {
+    out = pid.update(0.0, 5.0);
+  }
+  zassert_true(out <= 0.0, "output %f", out);
+}
+
 ZTEST(velocity_control, test_pid_sign)
 {
   Pid pid({1.0, 0.0, 0.0}, 0.001);
@@ -119,6 +136,7 @@ ZTEST(velocity_control, test_range_conversion)
   zassert_within(range_from_mm(0, 345), 0.345, 1e-9);
   zassert_true(std::isnan(range_from_mm(0, 8190)));
   zassert_true(std::isnan(range_from_mm(-5, 100)));
+  zassert_true(std::isnan(range_from_mm(0, -1)));
 }
 
 ZTEST_SUITE(velocity_control, NULL, NULL, NULL, NULL, NULL);

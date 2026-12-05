@@ -15,6 +15,7 @@ manifest:
           - cmsis_6
           - hal_stm32
           - hal_st
+          - segger
     - name: zenbedded
       remote: ros-controls
       revision: 68f2ff5a796419de7d2d15d4b22c2aa8940e743f

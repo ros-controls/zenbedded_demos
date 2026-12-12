@@ -17,45 +17,103 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 XACRO = Path(__file__).resolve().parents[1] / "urdf" / "gearmotor.urdf.xacro"
+WHEELS = ["left_wheel_joint", "right_wheel_joint"]
+IMU = [
+    f"{group}.{axis}"
+    for group, axes in (
+        ("orientation", "xyzw"),
+        ("angular_velocity", "xyz"),
+        ("linear_acceleration", "xyz"),
+    )
+    for axis in axes
+]
 
 
-def render(tier):
+def render(*args):
     out = subprocess.run(
-        ["xacro", str(XACRO), f"tier:={tier}"], check=True, capture_output=True, text=True
+        ["xacro", str(XACRO), *args], check=True, capture_output=True, text=True
     ).stdout
-    return ET.fromstring(out).find("ros2_control")
+    return ET.fromstring(out)
 
 
-def hardware(tier):
-    hw = render(tier).find("hardware")
+def hardware(*args):
+    hw = render(*args).find("ros2_control/hardware")
     return hw.findtext("plugin"), {p.get("name"): p.text for p in hw.findall("param")}
 
 
+def names(element, kind):
+    return [i.get("name") for i in element.findall(kind)]
+
+
+def components(*args):
+    rc = render(*args).find("ros2_control")
+    return (
+        {j.get("name"): j for j in rc.findall("joint")},
+        {s.get("name"): s for s in rc.findall("sensor")},
+    )
+
+
 def test_tier2_plugin():
-    plugin, params = hardware(2)
+    plugin, params = hardware("tier:=2")
     assert plugin == "zenbedded_hardware_interface/ZenbeddedHardware"
     assert params["zenoh_endpoint"] == "tcp/127.0.0.1:7447"
-    assert params["state_topic"] == "zenbedded/gearmotor/state"
-    assert params["command_topic"] == "zenbedded/gearmotor/cmd"
+    assert params["state_topic"] == "zenbedded/diffdrive/state"
+    assert params["command_topic"] == "zenbedded/diffdrive/cmd"
     assert params["schema_path"].endswith("config/interface_schema.yaml")
 
 
+def test_zenoh_endpoint_arg():
+    _, params = hardware("zenoh_endpoint:=tcp/127.0.0.1:7449")
+    assert params["zenoh_endpoint"] == "tcp/127.0.0.1:7449"
+
+
 def test_tier1_plugin():
-    plugin, params = hardware(1)
+    plugin, params = hardware("tier:=1")
     assert plugin == "joint_command_topic_hardware_interface/JointCommandTopicSystem"
     assert params["joint_states_topic"] == "/zenbedded/gearmotor/joint_states"
     assert params["joint_commands_topic"] == "/zenbedded/gearmotor/joint_commands"
     assert params["trigger_joint_command_threshold"] == "-1"
 
 
-def test_interfaces_both_tiers():
+def test_mock_plugin():
     for tier in (1, 2):
-        joints = {j.get("name"): j for j in render(tier).findall("joint")}
+        plugin, params = hardware("mock:=true", f"tier:={tier}")
+        assert plugin == "mock_components/GenericSystem"
+        assert params["calculate_dynamics"] == "true"
 
-        def names(joint, kind):
-            return [i.get("name") for i in joints[joint].findall(kind)]
 
-        assert names("motor_joint", "state_interface") == ["position", "velocity"]
-        assert names("motor_joint", "command_interface") == ["velocity"]
-        assert names("range_joint", "state_interface") == ["position"]
-        assert names("range_joint", "command_interface") == []
+def test_wheels_all_variants():
+    for args in (["tier:=1"], ["tier:=2"], ["mock:=true"]):
+        joints, _ = components(*args)
+        for wheel in WHEELS:
+            assert names(joints[wheel], "state_interface") == ["position", "velocity"]
+            assert names(joints[wheel], "command_interface") == ["velocity"]
+
+
+def test_sensors_match_schema():
+    for args in (["tier:=2"], ["mock:=true"]):
+        joints, sensors = components(*args)
+        assert set(joints) == set(WHEELS)
+        assert names(sensors["imu"], "state_interface") == IMU
+        assert names(sensors["range_sensor"], "state_interface") == ["range"]
+
+
+def test_tier1_range_joint_no_imu():
+    joints, sensors = components("tier:=1")
+    assert sensors == {}
+    assert names(joints["range_joint"], "state_interface") == ["position"]
+
+
+def test_mock_initial_values():
+    _, sensors = components("mock:=true")
+    imu = {i.get("name"): i.findtext("param") for i in sensors["imu"].findall("state_interface")}
+    assert imu["orientation.w"] == "1.0"
+    assert sensors["range_sensor"].find("state_interface").findtext("param") == "1.0"
+
+
+def test_frames():
+    joints = {j.get("name"): j for j in render().findall("joint")}
+    assert joints["left_wheel_joint"].get("type") == "continuous"
+    assert joints["right_wheel_joint"].get("type") == "continuous"
+    assert joints["imu_joint"].find("child").get("link") == "imu_link"
+    assert joints["range_joint"].find("child").get("link") == "range_link"

@@ -9,13 +9,24 @@
 
 / {
 	zephyr,user {
-		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>;
-		dir-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>,
+		       <&pwm3 4 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+		pwm-names = "left", "right";
+		dir-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>, <&gpiob 12 GPIO_ACTIVE_HIGH>;
 	};
+
+	/*
+	 * Example IMU alias for CONFIG_GEARMOTOR_IMU=y. Uncomment together with
+	 * the imu0 node in &i2c1.
+	 *
+	 * aliases {
+	 *	imu0 = &imu0;
+	 * };
+	 */
 };
 
 &timers4 {
-	qdec: qdec {
+	qdec_left: qdec {
 		compatible = "st,stm32-qdec";
 		status = "okay";
 		pinctrl-0 = <&tim4_ch1_pb6 &tim4_ch2_pb7>;
@@ -23,6 +34,30 @@
 		st,encoder-mode = <0x3>;
 		st,counts-per-revolution = <64>;
 		st,input-filter-level = <4>;
+	};
+};
+
+&timers2 {
+	status = "okay";
+
+	qdec_right: qdec {
+		compatible = "st,stm32-qdec";
+		status = "okay";
+		pinctrl-0 = <&tim2_ch1_pa15 &tim2_ch2_pb3>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>;
+		st,counts-per-revolution = <64>;
+		st,input-filter-level = <4>;
+	};
+};
+
+&timers3 {
+	status = "okay";
+
+	pwm3: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim3_ch4_pb1>;
+		pinctrl-names = "default";
 	};
 };
 
@@ -41,6 +76,16 @@
 		compatible = "st,vl53l0x";
 		reg = <0x29>;
 	};
+
+	/*
+	 * Example 6-axis IMU. PB13 is reserved for its interrupt line.
+	 *
+	 * imu0: mpu6050@68 {
+	 *	compatible = "invensense,mpu6050";
+	 *	reg = <0x68>;
+	 *	int-gpios = <&gpiob 13 GPIO_ACTIVE_HIGH>;
+	 * };
+	 */
 };
 
 &spi1 {

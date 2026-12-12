@@ -32,7 +32,7 @@ const struct device * const sensor = DEVICE_DT_GET(DT_NODELABEL(vl53l0x));
 
 // A spinlock instead of std::atomic<double>: 64-bit atomics are not lock-free on Cortex-M4.
 k_spinlock lock;
-double latest_m = std::numeric_limits<double>::quiet_NaN();
+double latest_m = std::numeric_limits<double>::infinity();
 
 K_THREAD_STACK_DEFINE(range_stack, 1536);
 k_thread range_thread;
@@ -58,7 +58,7 @@ void range_loop(void *, void *, void *)
     const int32_t mm = distance.val1 * 1000 + distance.val2 / 1000;
     const double m = gearmotor::range_from_mm(rc, mm);
     store(m);
-    if (std::isnan(m))
+    if (std::isinf(m))
     {
       const int64_t now_ms = k_uptime_get();
       if (now_ms - last_warn_ms >= 1000)

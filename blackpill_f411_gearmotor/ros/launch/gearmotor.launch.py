@@ -14,7 +14,14 @@
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
+from launch.conditions import IfCondition, UnlessCondition
+from launch.substitutions import (
+    Command,
+    FindExecutable,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+    PythonExpression,
+)
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -22,6 +29,8 @@ from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
     share = FindPackageShare("zenbedded_blackpill_gearmotor")
+    tier = LaunchConfiguration("tier")
+    mock = LaunchConfiguration("mock")
     robot_description = ParameterValue(
         Command(
             [
@@ -29,16 +38,23 @@ def generate_launch_description():
                 " ",
                 PathJoinSubstitution([share, "urdf", "gearmotor.urdf.xacro"]),
                 " tier:=",
-                LaunchConfiguration("tier"),
+                tier,
+                " mock:=",
+                mock,
+                " zenoh_endpoint:=",
+                LaunchConfiguration("zenoh_endpoint"),
             ]
         ),
         value_type=str,
     )
     controllers = PathJoinSubstitution([share, "config", "controllers.yaml"])
+    tier1 = PythonExpression(["'", tier, "' == '1' and '", mock, "' != 'true'"])
 
     return LaunchDescription(
         [
             DeclareLaunchArgument("tier", default_value="2"),
+            DeclareLaunchArgument("mock", default_value="false"),
+            DeclareLaunchArgument("zenoh_endpoint", default_value="tcp/127.0.0.1:7447"),
             Node(
                 package="robot_state_publisher",
                 executable="robot_state_publisher",
@@ -47,18 +63,26 @@ def generate_launch_description():
             Node(
                 package="controller_manager",
                 executable="ros2_control_node",
-                parameters=[{"robot_description": robot_description}, controllers],
+                parameters=[controllers],
                 output="screen",
             ),
             Node(
                 package="controller_manager",
                 executable="spawner",
-                arguments=["joint_state_broadcaster"],
+                arguments=[
+                    "diff_drive_controller",
+                    "imu_sensor_broadcaster",
+                    "range_sensor_broadcaster",
+                    "--param-file",
+                    controllers,
+                ],
+                condition=UnlessCondition(tier1),
             ),
             Node(
                 package="controller_manager",
                 executable="spawner",
-                arguments=["velocity_controller"],
+                arguments=["diff_drive_controller", "--param-file", controllers],
+                condition=IfCondition(tier1),
             ),
         ]
     )

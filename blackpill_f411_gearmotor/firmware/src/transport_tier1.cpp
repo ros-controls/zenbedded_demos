@@ -27,8 +27,8 @@ LOG_MODULE_REGISTER(transport, LOG_LEVEL_INF);
 namespace
 {
 ZenbeddedClient<JointStateCodec, JointCommandCodec> client;
-const char * state_joints[] = {"motor_joint", "range_joint"};
-const char * command_joints[] = {"motor_joint"};
+const char * state_joints[] = {"left_wheel_joint", "right_wheel_joint", "range_joint"};
+const char * command_joints[] = {"left_wheel_joint", "right_wheel_joint"};
 }  // namespace
 
 int transport_init(uint32_t publish_hz)
@@ -36,12 +36,12 @@ int transport_init(uint32_t publish_hz)
   JointStateCodec::InitParams state_params{
     .frame_id = "",
     .joint_names = state_joints,
-    .num_joints = 2,
+    .num_joints = 3,
   };
   JointCommandCodec::InitParams cmd_params{
     .frame_id = "",
     .joint_names = command_joints,
-    .num_joints = 1,
+    .num_joints = 2,
     .interface_name = "velocity",
   };
   char locator[32];
@@ -63,8 +63,8 @@ void transport_write_state(const GearmotorState & s)
 {
   timespec ts{};
   clock_gettime(CLOCK_REALTIME, &ts);
-  const double positions[2] = {s.motor_position, s.range};
-  const double velocities[2] = {s.motor_velocity, 0.0};
+  const double positions[3] = {s.left_position, s.right_position, s.range};
+  const double velocities[3] = {s.left_velocity, s.right_velocity, 0.0};
   client.write_state(JointStateCodec::Value{
     .stamp_sec = static_cast<int32_t>(ts.tv_sec),
     .stamp_nanosec = static_cast<uint32_t>(ts.tv_nsec),
@@ -74,10 +74,17 @@ void transport_write_state(const GearmotorState & s)
   });
 }
 
-bool transport_read_velocity_command(double & out)
+bool transport_read_velocity_command(double & left, double & right)
 {
-  JointCommandCodec::Value cmd{.stamp_sec = 0, .stamp_nanosec = 0, .values = &out};
-  return client.read_command(cmd);
+  double values[2] = {left, right};
+  JointCommandCodec::Value cmd{.stamp_sec = 0, .stamp_nanosec = 0, .values = values};
+  if (!client.read_command(cmd))
+  {
+    return false;
+  }
+  left = values[0];
+  right = values[1];
+  return true;
 }
 
 uint32_t transport_command_count() { return client.accepted_command_count(); }

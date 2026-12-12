@@ -48,20 +48,30 @@ int transport_init(uint32_t publish_hz)
 void transport_write_state(const GearmotorState & s)
 {
   zenbedded_state_t state{};
-  state.motor_joint_position = s.motor_position;
-  state.motor_joint_velocity = s.motor_velocity;
-  state.range_joint_position = s.range;
+  state.left_wheel_joint_position = s.left_position;
+  state.left_wheel_joint_velocity = s.left_velocity;
+  state.right_wheel_joint_position = s.right_position;
+  state.right_wheel_joint_velocity = s.right_velocity;
+  state.imu_orientation_w = 1.0;
+  state.imu_angular_velocity_x = s.imu.angular_velocity[0];
+  state.imu_angular_velocity_y = s.imu.angular_velocity[1];
+  state.imu_angular_velocity_z = s.imu.angular_velocity[2];
+  state.imu_linear_acceleration_x = s.imu.linear_acceleration[0];
+  state.imu_linear_acceleration_y = s.imu.linear_acceleration[1];
+  state.imu_linear_acceleration_z = s.imu.linear_acceleration[2];
+  state.range_sensor_range = s.range;
   client.write_state(state);
 }
 
-bool transport_read_velocity_command(double & out)
+bool transport_read_velocity_command(double & left, double & right)
 {
   zenbedded_command_t cmd{};
   if (!client.read_command(cmd))
   {
     return false;
   }
-  out = cmd.motor_joint_velocity;
+  left = cmd.left_wheel_joint_velocity;
+  right = cmd.right_wheel_joint_velocity;
   return true;
 }
 

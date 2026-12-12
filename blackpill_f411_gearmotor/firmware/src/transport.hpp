@@ -16,14 +16,19 @@
 
 #include <cstdint>
 
+#include "imu.hpp"
+
 struct GearmotorState
 {
-  double motor_position;
-  double motor_velocity;
+  double left_position;
+  double left_velocity;
+  double right_position;
+  double right_velocity;
+  ImuSample imu;
   double range;
 };
 
 int transport_init(uint32_t publish_hz);
 void transport_write_state(const GearmotorState & s);
-bool transport_read_velocity_command(double & out);
+bool transport_read_velocity_command(double & left, double & right);
 uint32_t transport_command_count();

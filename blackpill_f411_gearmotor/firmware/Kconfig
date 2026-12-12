@@ -32,11 +32,32 @@ config GEARMOTOR_PID_KD_MILLI
 	default 0
 
 config GEARMOTOR_ENCODER_INVERT
-	bool "Invert the encoder count direction"
+	bool "Invert the left encoder count direction"
 	default n
 
+config GEARMOTOR_RIGHT_ENCODER_INVERT
+	bool "Invert the right encoder count direction"
+	default y
+	help
+	  The right wheel is mirrored, so its encoder counts backwards when the
+	  robot drives forward.
+
+config GEARMOTOR_RIGHT_MOTOR_INVERT
+	bool "Invert the right motor direction"
+	default y
+	help
+	  The right wheel is mirrored, so a positive duty must spin its motor
+	  the other way.
+
 config GEARMOTOR_MOTOR_ENABLE
-	bool "Drive the motor"
+	bool "Drive the motors"
 	default n
+
+config GEARMOTOR_IMU
+	bool "Read a 6-axis IMU from the imu0 devicetree alias"
+	default n
+	help
+	  When disabled, the IMU state fields are zero and the orientation is
+	  the identity quaternion.
 
 source "Kconfig.zephyr"

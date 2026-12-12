@@ -36,6 +36,20 @@ ZTEST(velocity_control, test_unwrap_backward_across_wrap)
   zassert_equal(u.update(65471), -1);
 }
 
+ZTEST(velocity_control, test_qdec_modulus)
+{
+  zassert_equal(qdec_modulus(UINT16_MAX, 64), 65472u);
+  zassert_equal(qdec_modulus(UINT32_MAX, 64), 4294967232u);
+}
+
+ZTEST(velocity_control, test_unwrap_32bit_backward_across_wrap)
+{
+  EncoderUnwrapper u(qdec_modulus(UINT32_MAX, 64));
+  zassert_equal(u.update(1), 1);
+  zassert_equal(u.update(4294967231u), -1);
+  zassert_equal(u.update(5), 5);
+}
+
 ZTEST(velocity_control, test_counts_to_rad)
 {
   zassert_within(counts_to_rad(6533), kTwoPi * 6533 / 6533.12, 1e-3);
@@ -134,9 +148,9 @@ ZTEST(velocity_control, test_watchdog_expires_after_100_ticks_of_silence)
 ZTEST(velocity_control, test_range_conversion)
 {
   zassert_within(range_from_mm(0, 345), 0.345, 1e-9);
-  zassert_true(std::isnan(range_from_mm(0, 8190)));
-  zassert_true(std::isnan(range_from_mm(-5, 100)));
-  zassert_true(std::isnan(range_from_mm(0, -1)));
+  zassert_true(std::isinf(range_from_mm(0, 8190)) && range_from_mm(0, 8190) > 0);
+  zassert_true(std::isinf(range_from_mm(-5, 100)) && range_from_mm(-5, 100) > 0);
+  zassert_true(std::isinf(range_from_mm(0, -1)) && range_from_mm(0, -1) > 0);
 }
 
 ZTEST_SUITE(velocity_control, NULL, NULL, NULL, NULL, NULL);

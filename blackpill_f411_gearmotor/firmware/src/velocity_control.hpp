@@ -22,6 +22,12 @@ namespace gearmotor
 
 constexpr double kCountsPerOutputRev = 64.0 * 102.08;
 
+// st,stm32-qdec wraps at the largest multiple of counts-per-revolution below the counter maximum.
+constexpr uint32_t qdec_modulus(uint32_t counter_max, uint32_t counts_per_rev)
+{
+  return counter_max - counter_max % counts_per_rev;
+}
+
 class EncoderUnwrapper
 {
 public:

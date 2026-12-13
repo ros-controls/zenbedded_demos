@@ -115,3 +115,101 @@ Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is 
  [ VL53L0X ]  VIN=3V3  GND  SCL=PB8  SDA=PB9
  [ IMU TBD ]  VCC=3V3  GND  SCL=PB8  SDA=PB9  INT=PB13 (optional)
 ```
+
+## Stripboard layout
+
+Same signals as above, on stripboard for soldering. Component side shown. Devices sit around the board, each straight above or below its header.
+
+![Stripboard view](stripboard.png)
+
+Files:
+
+- `stripboard.fzz`: Fritzing 0.9.6 sketch. Breadboard view only.
+- `stripboard.svg` / `.png`: breadboard view exported by Fritzing.
+- `gen_stripboard.py`: writes `stripboard.fzz`. It takes the signals from `PINS` in `gen_wiring.py`. It asserts that every net joins exactly its own pins and that no wires or links cross. Rerun the commands in its header after a change.
+- `weact-studio-black-pill.fzpz`: WeAct Black Pill part by vanepps, from https://forum.fritzing.org/t/stm32f303-stm32f103-robotdyn-blackpill/7623 (post 8). Its description says F401CE. The F401 and F411 boards share one PCB and one pin order. The generator asserts the pin order against the WeAct V3.1 board drawing: https://github.com/WeActStudio/WeActStudio.MiniSTM32F4x1/blob/master/Hardware/MiniF4x1Cx_V31%20Board%20Shape%20%E5%A4%96%E5%BD%A2.pdf
+
+### Board
+
+- 31 strips × 26 holes, about 80 × 67 mm.
+- Strips run top to bottom. Strips are numbered 1–31 from the left. Holes along a strip are lettered A–Z from the top. `I21` is hole I on strip 21.
+- The Black Pill sits across strips 6–25, USB-C to the right. Each pin has its own strip.
+- All device headers sit in row C. Their wires leave over the top edge. Only the 12 V supply GND leaves over the bottom edge.
+- Seen from the copper side, strip 1 is on the right.
+
+### Cut list
+
+25 cuts. Drill out the hole with a spot face cutter or a 3–4 mm drill.
+
+| Hole | Why |
+|---|---|
+| N6 … N25 (20 cuts, every strip 6–25) | Splits the two Black Pill header rows. |
+| J13, J14 | Free strips 13 and 14 (B5, B4) for the left encoder GND and VCC. |
+| J17, J18 | Free strips 17 and 18 (A12, A11) for the right encoder GND and VCC. |
+| H8 | Splits the 5V strip. Above H, strip 8 carries IMU INT. |
+
+### Link list
+
+14 insulated wire links on the component side. All run along one hole row. None cross.
+
+| # | Net | From | To | Colour |
+|---|---|---|---|---|
+| 1 | 3V3 | I4 | I6 | red |
+| 2 | 5V | I8 | I14 | blue |
+| 3 | L_PWM (A8) | I21 | I29 | orange |
+| 4 | GND | H5 | H7 | black |
+| 5 | 5V | H14 | H18 | blue |
+| 6 | GND | G7 | G13 | black |
+| 7 | IMU INT (B13) | F8 | F24 | pink |
+| 8 | GND | E13 | E17 | black |
+| 9 | SDA (B9) | E2 | E9 | grey |
+| 10 | SCL (B8) | D3 | D10 | brown |
+| 11 | GND | S27 | S30 | black |
+| 12 | GND | T24 | T27 | black |
+| 13 | R_PWM (B1) | U20 | U26 | orange |
+| 14 | L_DIR (B0) | V19 | V28 | purple |
+
+### Part placement
+
+Headers are male pin headers. Pins are listed left to right.
+
+| Part | Holes | Pins |
+|---|---|---|
+| Black Pill, in 2×20 female sockets | K6–K25 and Q6–Q25 | K6 = 3V3 … K25 = B12. Q6 = VB … Q25 = 5V. |
+| VL53L0X header, 1×4 | C2–C5 | SDA, SCL, VIN, GND |
+| IMU – TBD header, 1×5 | C6–C10 | VCC, GND, INT, SDA, SCL |
+| Left encoder header, 1×4 | C11–C14 | B, A, GND, VCC (5V) |
+| Right encoder header, 1×4 | C15–C18 | B, A, GND, VCC (5V) |
+| Right MD10C header, 1×3 | C25–C27 | DIR, PWM, GND |
+| Left MD10C header, 1×3 | C28–C30 | DIR, PWM, GND |
+| 12 V supply GND header, 1×1 | Y30 | GND |
+| 10 kΩ, left PWM pull-down | H21–H27 | A8 to GND |
+| 10 kΩ, right PWM pull-down | S20–S24 | B1 to GND |
+
+Power strips:
+
+- GND: strips 27 and 30 (full length), strip 7 above the Black Pill, strip 24 below it, strips 13 and 17 above J, strip 5 (full length).
+- 5V: strip 8 from H down to the Black Pill, strips 14 and 18 above J.
+- 3V3: strip 6 above the Black Pill, strip 4 (full length).
+
+Wire colours follow the tables above.
+
+### Build order
+
+1. Make the 25 cuts on the copper side. Mind the mirror: strip 1 is on the right.
+2. Check each cut with a meter. K and Q of the same strip must be open.
+3. Solder the 14 links.
+4. Solder the two 10 kΩ resistors.
+5. Solder the 2×20 female sockets for the Black Pill.
+6. Solder the pin headers.
+7. With nothing plugged in, check that GND, 5V and 3V3 are not shorted to each other.
+8. Plug in the Black Pill with USB-C to the right. Plug in the devices.
+
+### Notes
+
+- No I2C pull-ups on the board. The VL53L0X and most IMU breakouts carry their own.
+- 12 V and the motor leads do not touch this board. They go straight to the MD10C terminals. Only the 12 V supply GND comes here.
+- The GND strips above and below the Black Pill meet through the Black Pill's own GND pins. Unplug the Black Pill and they are separate.
+- Rows J and R sit under the Black Pill edge. Keep them free, apart from the J cuts. Rows L–P sit under the board.
+- Solder the Black Pill SWD header pointing up, not into the stripboard.
+- The headers, resistors and devices in the sketch are labelled stand-ins drawn on the hole grid.

@@ -1,0 +1,9 @@
+version: 2
+wifis:
+  wlan0:
+    dhcp4: true
+    optional: true
+    regulatory-domain: "<country code>"
+    access-points:
+      "<ssid>":
+        password: "<password>"

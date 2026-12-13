@@ -1,0 +1,29 @@
+#cloud-config
+hostname: cinder
+preserve_hostname: false
+ssh_pwauth: false
+
+users:
+  - name: ubuntu
+    groups: [adm, sudo, dialout, plugdev]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - <your ssh public key>
+
+package_update: true
+packages:
+  - avahi-daemon
+  - zram-tools
+
+write_files:
+  - path: /etc/default/zramswap
+    defer: true
+    content: |
+      ALGO=zstd
+      PERCENT=100
+
+runcmd:
+  - [systemctl, enable, --now, avahi-daemon]
+  - [systemctl, restart, zramswap]

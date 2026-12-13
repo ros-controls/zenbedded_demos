@@ -1,0 +1,13 @@
+[Unit]
+Description=Zenoh router for ROS 2 (rmw_zenoh)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+ExecStart=/bin/bash -c ". /opt/ros/lyrical/setup.bash && exec /opt/ros/lyrical/lib/rmw_zenoh_cpp/rmw_zenohd"
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

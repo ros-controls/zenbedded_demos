@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate stripboard.fzz (Fritzing 0.9.6 sketch): the Black Pill diff drive on stripboard.
 
-Signals come from PINS in gen_wiring.py. The Black Pill part is weact-studio-black-pill.fzpz.
+Signals come from PINS in wiring_common.py. The Black Pill part is weact-studio-black-pill.fzpz.
 Run the commands below. Export from a scratch folder so the breadboard files stay as they are.
 
   python3 gen_stripboard.py
@@ -19,7 +19,7 @@ import string
 import zipfile
 from xml.sax.saxutils import escape
 
-from gen_wiring import COLORS, PINS, Custom, connects_xml
+from wiring_common import COLORS, PINS, Custom, connects_xml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DPI = 90.0
@@ -334,7 +334,8 @@ def hole_cid(hole):
     return "connector%d" % (y * 1000 + x)
 
 
-def build():
+def load_bp_files():
+    """Black Pill part files for the .fzz, checked against the WeAct pin order."""
     with zipfile.ZipFile(BP_FZPZ) as z:
         bp_files = {n: z.read(n) for n in z.namelist()}
     # The part's icon view reuses its breadboard svg. Fritzing 0.9.6 then loses the breadboard one, so give the icon its own copy.
@@ -345,7 +346,11 @@ def build():
     bp_files["svg.icon.%s_icon.svg" % BP_MODULE] = bp_files["svg.breadboard.%s_breadboard.svg" % BP_MODULE]
     check_bp_part(bp_files["part.%s.fzp" % BP_MODULE].decode(),
                   bp_files["svg.breadboard.%s_breadboard.svg" % BP_MODULE].decode())
+    return bp_files
 
+
+def build():
+    bp_files = load_bp_files()
     parts, bp = layout()
     roots, legs = check(parts, bp)
 

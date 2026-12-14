@@ -7,7 +7,7 @@ The ROS host is a laptop for bench tests, or a Raspberry Pi Zero 2 W on the robo
 
 | Part | Where |
 |---|---|
-| Wiring | `docs/wiring/WIRING.md`, diagram `docs/wiring/wiring_breadboard.png` |
+| Wiring | `docs/wiring/WIRING.md`, diagram `docs/wiring/breadboard.png`, stripboard `docs/wiring/stripboard.png` |
 | Firmware | `firmware/` (Zephyr, built in the dev container from `compose.yaml`) |
 | ROS package | `ros/` (controller_manager, diff_drive_controller, imu and range broadcasters) |
 | Laptop as host | `LAPTOP_TEST.md` |

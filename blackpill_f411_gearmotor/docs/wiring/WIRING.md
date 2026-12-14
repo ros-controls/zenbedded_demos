@@ -2,15 +2,16 @@
 
 WeAct Black Pill STM32F411CE on a breadboard, two Cytron MD10C drivers, two Pololu #4755 gearmotors, a VL53L0X and a placeholder IMU.
 
-![Breadboard view](wiring_breadboard.png)
+![Breadboard view](breadboard.png)
 
 Files:
 
-- `wiring.fzz`: Fritzing 0.9.6 sketch. Breadboard view only. Schematic and PCB views show ratsnest lines.
-- `wiring_breadboard.svg` / `.png`: breadboard view exported by Fritzing.
-- `gen_wiring.py`: writes `wiring.fzz`. To move a signal, edit `PINS` and rerun the commands in its header.
+- `breadboard.fzz`: Fritzing 0.9.6 sketch of the breadboard. Breadboard view only. Schematic and PCB views show ratsnest lines.
+- `breadboard.svg` / `.png`: breadboard view exported by Fritzing.
+- `gen_breadboard.py`: writes `breadboard.fzz`. Rerun the commands in its header after a change.
+- `wiring_common.py`: signal map (`PINS`), wire colours and the stand-in parts. Both generators use it. To move a signal, edit `PINS` and rerun both generators.
 
-The Fritzing sketch uses the core Blue Pill (STM32F103C8T6) part as a stand-in for the Black Pill. The side with B12…3V3 matches the Black Pill. The other side does not match pin for pin. Wire by the silkscreen labels, not by position. All other boxes are labelled stand-ins.
+See [Breadboard layout](#breadboard-layout) for hole positions. All boxes other than the Black Pill are labelled stand-ins.
 
 ## Power
 
@@ -116,6 +117,106 @@ Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is 
  [ IMU TBD ]  VCC=3V3  GND  SCL=PB8  SDA=PB9  INT=PB13 (optional)
 ```
 
+## Breadboard layout
+
+Same signals as above, on a solderless breadboard. The picture at the top shows it. Devices sit above and below the board, each next to the pins it uses.
+
+### Board
+
+- Fritzing core breadboard "RSR 03MB102": 830 points, 63 columns, rows A–J, four power rails. About 165 × 53 mm.
+- Holes are named row then column: `J10` is row J, column 10. Rows A–E and F–J are separate 5-hole strips per column.
+- Rails: Z and Y along the top, X and W along the bottom. Rail holes run from column 3 to 61 and skip every sixth column (8, 14, …, 56).
+
+| Rail | Marking | Net | Fed from |
+|---|---|---|---|
+| Z (top, outer) | blue − | GND | J11 (Black Pill GND) |
+| Y (top, inner) | red + | 5V | J12 (Black Pill 5V) |
+| X (bottom, inner) | blue − | GND | Z42 → X42 jumper |
+| W (bottom, outer) | red + | not used | – |
+
+Rails in the Fritzing part run the full length. Many real full-size boards split each rail in the middle. Check with a meter. If yours is split, bridge rail Z and rail X across the split. Rail Y only needs its left half.
+
+### Placement
+
+| Part | Holes | Notes |
+|---|---|---|
+| Black Pill | G10–G29 and C10–C29 | USB-C to the right. G10 = 3V3 … G29 = B12. C10 = VB … C29 = 5V. |
+| 10 kΩ, left PWM pull-down | J25–Z25 | A8 to GND. Stands over rail Y, which it does not touch. |
+| 10 kΩ, right PWM pull-down | E32–E36 | B1 to GND. |
+
+The Black Pill covers rows B–H of columns 9–30. Keep those holes empty. Each pin has holes I and J free above it and hole A below it.
+
+Columns 32, 36, 38 and 40 are junctions off the Black Pill:
+
+- 32 (rows A–E): B1 (R_PWM), with its pull-down.
+- 36 (rows A–E): GND for that pull-down.
+- 38: B12 (R_DIR). It enters at J38 and leaves at F38, under the A8 jumper on row I.
+- 40: A8 (L_PWM).
+
+### Jumpers on the board
+
+| # | Net | From | To | Colour |
+|---|---|---|---|---|
+| 1 | GND | J11 | Z11 | black |
+| 2 | 5V | J12 | Y12 | blue |
+| 3 | GND | Z42 | X42 | black |
+| 4 | L_PWM (A8) | I25 | I40 | orange |
+| 5 | L_PWM (A8) | F40 | E40 | orange |
+| 6 | R_DIR (B12) | J29 | J38 | purple |
+| 7 | R_DIR (B12) | F38 | E38 | purple |
+| 8 | R_PWM (B1) | A24 | C32 | orange |
+| 9 | GND | A36 | X36 | black |
+
+Jumper 8 runs along row A, then up between columns 31 and 32.
+
+### Wires to the devices
+
+| Device pin | Hole | Colour |
+|---|---|---|
+| VL53L0X VIN | J10 | red |
+| VL53L0X GND | Z12 | black |
+| VL53L0X SDA | J13 | grey |
+| VL53L0X SCL | J14 | brown |
+| IMU GND | Z6 | black |
+| IMU VCC | I10 | red |
+| IMU SDA | I13 | grey |
+| IMU SCL | I14 | brown |
+| IMU INT | J28 | pink |
+| Left encoder B | J15 | white |
+| Left encoder A | J16 | yellow |
+| Left encoder GND | Z17 | green |
+| Left encoder VCC | Y18 | blue |
+| Right encoder B | J19 | white |
+| Right encoder A | J20 | yellow |
+| Right encoder GND | Z21 | green |
+| Right encoder VCC | Y22 | blue |
+| Left MD10C DIR | A23 | purple |
+| Left MD10C GND | X27 | black |
+| Left MD10C PWM | A40 | orange |
+| Right MD10C PWM | A32 | orange |
+| Right MD10C GND | X34 | black |
+| Right MD10C DIR | A38 | purple |
+| 12 V supply GND | X21 | black |
+
+The IMU VCC, SDA and SCL wires leave holes in row I. They run along row I, then up between two columns, so they clear the wires in row J.
+
+### One crossing
+
+The IMU SDA wire crosses the VL53L0X VIN wire once, just above the top edge at column 10. It cannot be avoided here. Both I2C devices need 3V3, SDA and SCL. Those three pins only have two free holes each, I and J. The second SDA wire is boxed in between the 3V3 and SCL wires. The IMU sits above the other devices, so its INT wire crosses nothing.
+
+### Build order
+
+1. Plug in the Black Pill with USB-C to the right.
+2. Fit jumpers 1–3 and check the rails with a meter: GND, 5V and 3V3 must not be shorted.
+3. Fit jumpers 4–9 and the two 10 kΩ resistors.
+4. Wire the devices.
+
+### Notes
+
+- No I2C pull-ups on the board. The VL53L0X and most IMU breakouts carry their own.
+- 12 V and the motor leads do not touch the breadboard. Only the 12 V supply GND comes here.
+- `gen_breadboard.py` asserts that each net joins exactly its own pins, that no two legs share a hole, that nothing sits under the Black Pill, that no wire passes over a used hole, and that the only crossing is the one above.
+
 ## Stripboard layout
 
 Same signals as above, on stripboard for soldering. Component side shown. Devices sit around the board, each straight above or below its header.
@@ -126,7 +227,7 @@ Files:
 
 - `stripboard.fzz`: Fritzing 0.9.6 sketch. Breadboard view only.
 - `stripboard.svg` / `.png`: breadboard view exported by Fritzing.
-- `gen_stripboard.py`: writes `stripboard.fzz`. It takes the signals from `PINS` in `gen_wiring.py`. It asserts that every net joins exactly its own pins and that no wires or links cross. Rerun the commands in its header after a change.
+- `gen_stripboard.py`: writes `stripboard.fzz`. It takes the signals from `PINS` in `wiring_common.py`. It asserts that every net joins exactly its own pins and that no wires or links cross. Rerun the commands in its header after a change.
 - `weact-studio-black-pill.fzpz`: WeAct Black Pill part by vanepps, from https://forum.fritzing.org/t/stm32f303-stm32f103-robotdyn-blackpill/7623 (post 8). Its description says F401CE. The F401 and F411 boards share one PCB and one pin order. The generator asserts the pin order against the WeAct V3.1 board drawing: https://github.com/WeActStudio/WeActStudio.MiniSTM32F4x1/blob/master/Hardware/MiniF4x1Cx_V31%20Board%20Shape%20%E5%A4%96%E5%BD%A2.pdf
 
 ### Board

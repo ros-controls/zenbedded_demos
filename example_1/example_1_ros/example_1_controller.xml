@@ -1,0 +1,9 @@
+<library path="zenbedded_example_1">
+  <class name="example_1/ServoPositionController"
+         type="example_1_controller::ServoPositionController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Open-loop Tier 2 controller that writes a servo position command (radians) to ros2_control.
+    </description>
+  </class>
+</library>

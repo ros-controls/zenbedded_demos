@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>zenbedded_example_1</name>
+  <version>0.1.0</version>
+  <description>Zenbedded example 1: servo joint control over Tier 1 (ROS 2 CDR) and Tier 2 (ros2_control).</description>
+  <maintainer email="maintainer@example.com">maintainer</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>control_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>zenbedded_hardware_interface</depend>
+  <depend>robot_state_publisher</depend>
+  <depend>controller_manager</depend>
+  <depend>hardware_interface</depend>
+  <depend>controller_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>xacro</depend>
+  <depend>launch_ros</depend>
+  <exec_depend>rqt_plot</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <controller_interface plugin="${prefix}/example_1_controller.xml"/>
+  </export>
+</package>

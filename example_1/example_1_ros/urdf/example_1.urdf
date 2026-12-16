@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="example_1_servo">
+  <link name="base_link"/>
+  <link name="servo_link"/>
+
+  <joint name="servo_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="servo_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="3.14159265359" effort="1.0" velocity="5.0"/>
+  </joint>
+
+  <ros2_control name="ZenbeddedSystem" type="system">
+    <hardware>
+      <plugin>zenbedded_hardware_interface/ZenbeddedHardware</plugin>
+      <param name="schema_path">$(find zenbedded_example_1)/config/interface_schema.yaml</param>
+      <param name="zenoh_mode">client</param>
+      <param name="zenoh_endpoint">tcp/127.0.0.1:7447</param>
+      <param name="state_topic">zenbedded/example_1/state</param>
+      <param name="command_topic">zenbedded/example_1/cmd</param>
+    </hardware>
+    <joint name="servo_joint">
+      <state_interface name="position"/>
+      <command_interface name="position"/>
+    </joint>
+  </ros2_control>
+</robot>

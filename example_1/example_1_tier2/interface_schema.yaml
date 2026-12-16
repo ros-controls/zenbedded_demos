@@ -1,0 +1,6 @@
+state_interfaces:
+  servo_joint:
+    position: float64
+command_interfaces:
+  servo_joint:
+    position: float64

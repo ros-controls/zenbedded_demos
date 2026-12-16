@@ -1,0 +1,32 @@
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: ros-controls
+      url-base: https://github.com/ros-controls
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.4.2
+      import:
+        name-allowlist:
+          - hal_espressif
+          - hal_xtensa
+          - mbedtls
+          - picolibc
+          - tf-psa-crypto
+
+    - name: zenoh-pico
+      remote: ros-controls
+      revision: zenbedded
+      path: modules/lib/zenoh-pico
+      clone-depth: 1
+
+    - name: zenbedded
+      remote: ros-controls
+      revision: main
+      path: modules/zenbedded
+
+  self:
+    path: zenbedded_demos

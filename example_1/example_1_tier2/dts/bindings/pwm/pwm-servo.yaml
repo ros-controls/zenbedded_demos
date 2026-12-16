@@ -1,0 +1,14 @@
+description: PWM Servo
+compatible: "pwm-servo"
+include: base.yaml
+
+properties:
+  pwms:
+    type: phandle-array
+    required: true
+  min-pulse:
+    type: int
+    default: 1000000
+  max-pulse:
+    type: int
+    default: 2000000

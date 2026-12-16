@@ -1,0 +1,27 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    servo_position_controller:
+      type: example_1/ServoPositionController
+
+servo_position_controller:
+  ros__parameters:
+    component_name: servo_joint
+    cmd_interface_name: position
+    amplitude: 1.57079632679
+    frequency: 0.2
+    offset: 1.57079632679
+
+example_1_tier1:
+  ros__parameters:
+    topic_name: "/zenbedded/example_1/cmd"
+    joint_name: "servo_joint"
+    interface_name: "position"
+    amplitude: 1.57079632679
+    frequency: 0.2
+    offset: 1.57079632679
+    publish_rate: 50.0

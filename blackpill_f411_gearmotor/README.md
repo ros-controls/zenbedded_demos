@@ -1,6 +1,6 @@
 # Black Pill F411 diff drive with zenbedded
 
-A two-wheel robot on an STM32F411 Black Pill. It runs two geared DC motors with encoders, a VL53L0X range sensor and an optional 6-axis IMU.
+A two-wheel robot on an STM32F411 Black Pill. It runs two geared DC motors with encoders, a VL53L0X range sensor and a GY-87 IMU board (MPU6050 used, compass not yet).
 ros2_control talks to it through zenbedded Tier 2 over USB (CDC-NCM) and Zenoh.
 
 The ROS host is a laptop for bench tests, or a Raspberry Pi Zero 2 W on the robot.
@@ -29,7 +29,7 @@ All values are float64, defined in `ros/config/interface_schema.yaml`.
 | Pi | `-DEXTRA_CONF_FILE=tier2.conf`. The Black Pill connects to `192.0.2.1:7447`. |
 | Laptop | `-DEXTRA_CONF_FILE="tier2.conf;laptop.conf"`. Port 7449, because 7447 is often taken on a dev machine. |
 
-The IMU is off by default. To enable it, uncomment the IMU node and the `imu0` alias in `firmware/boards/blackpill_f411ce.overlay` and build with `-DCONFIG_GEARMOTOR_IMU=y`.
+The IMU is the MPU6050 on a GY-87, at 0x68 on I2C1. It is on by default. Build with `-DCONFIG_GEARMOTOR_IMU=n` to drop it. If it is missing at boot, the firmware sends zeros. See `docs/wiring/WIRING.md` for the compass.
 
 ## Status
 

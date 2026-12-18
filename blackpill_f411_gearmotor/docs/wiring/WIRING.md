@@ -1,6 +1,6 @@
 # Diff drive wiring
 
-WeAct Black Pill STM32F411CE on a breadboard, two Cytron MD10C drivers, two Pololu #4755 gearmotors, a VL53L0X and a placeholder IMU.
+WeAct Black Pill STM32F411CE on a breadboard, two Cytron MD10C drivers, two Pololu #4755 gearmotors, a VL53L0X and a GY-87 IMU board.
 
 ![Breadboard view](breadboard.png)
 
@@ -70,17 +70,26 @@ The encoder colours are the Pololu cable colours. Motor leads: red and black.
 | PB9 | SDA | grey | I2C1 SDA |
 | – | GPIO1, XSHUT | – | Not connected |
 
-## IMU – TBD
+## IMU: GY-87
 
-Chip not chosen yet. It shares I2C1 with the VL53L0X.
+The GY-87 carries an MPU6050 (gyro and accelerometer, 0x68), an HMC5883L compass (0x1E) and a BMP180 barometer (0x77). It shares I2C1 with the VL53L0X.
+The diagrams label its pins VCC and INT. On the board they are VCC_IN and INTA.
 
-| Black Pill | Device pin | Wire | Notes |
+| Black Pill | GY-87 pin | Wire | Notes |
 |---|---|---|---|
-| 3V3 | VCC | red | |
+| 3V3 | VCC_IN | red | Goes through the board's 3.3 V regulator. All three chips run down to about 2.4 V. |
 | GND | GND | black | |
 | PB8 | SCL | brown | Shared with VL53L0X |
 | PB9 | SDA | grey | Shared with VL53L0X |
-| PB13 | INT | pink | Optional, unused for now |
+| PB13 | INTA | pink | MPU6050 interrupt. Optional, the firmware polls. |
+| – | 3.3V, FSYNC, DRDY | – | Not connected |
+
+The compass and barometer need no extra wires: they are on the same I2C lines.
+The firmware only reads the MPU6050. The compass is not used yet. To use it later:
+
+- Run an I2C scan first. Many GY-87 clones carry a QMC5883L (0x0D) instead of the HMC5883L (0x1E). They need different drivers.
+- The compass sits behind the MPU6050's auxiliary I2C port. It only appears on the main bus after the MPU6050 is put in bypass mode: clear `I2C_MST_EN` in `USER_CTRL` (0x6A) and set `I2C_BYPASS_EN` in `INT_PIN_CFG` (0x37).
+- Motor magnets and currents distort it. Calibrate it after mounting.
 
 Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is not below about 2 kΩ.
 
@@ -114,7 +123,7 @@ Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is 
          GND 5V  PB6 PB7                                   GND 5V  PA15 PB3
 
  [ VL53L0X ]  VIN=3V3  GND  SCL=PB8  SDA=PB9
- [ IMU TBD ]  VCC=3V3  GND  SCL=PB8  SDA=PB9  INT=PB13 (optional)
+ [ GY-87 ]    VCC_IN=3V3  GND  SCL=PB8  SDA=PB9  INTA=PB13 (optional)
 ```
 
 ## Breadboard layout
@@ -213,7 +222,7 @@ The IMU SDA wire crosses the VL53L0X VIN wire once, just above the top edge at c
 
 ### Notes
 
-- No I2C pull-ups on the board. The VL53L0X and most IMU breakouts carry their own.
+- No I2C pull-ups on the board. The VL53L0X and the GY-87 carry their own.
 - 12 V and the motor leads do not touch the breadboard. Only the 12 V supply GND comes here.
 - `gen_breadboard.py` asserts that each net joins exactly its own pins, that no two legs share a hole, that nothing sits under the Black Pill, that no wire passes over a used hole, and that the only crossing is the one above.
 
@@ -278,7 +287,7 @@ Headers are male pin headers. Pins are listed left to right.
 |---|---|---|
 | Black Pill, in 2×20 female sockets | K6–K25 and Q6–Q25 | K6 = 3V3 … K25 = B12. Q6 = VB … Q25 = 5V. |
 | VL53L0X header, 1×4 | C2–C5 | SDA, SCL, VIN, GND |
-| IMU – TBD header, 1×5 | C6–C10 | VCC, GND, INT, SDA, SCL |
+| GY-87 header, 1×5 | C6–C10 | VCC_IN, GND, INTA, SDA, SCL |
 | Left encoder header, 1×4 | C11–C14 | B, A, GND, VCC (5V) |
 | Right encoder header, 1×4 | C15–C18 | B, A, GND, VCC (5V) |
 | Right MD10C header, 1×3 | C25–C27 | DIR, PWM, GND |
@@ -308,7 +317,7 @@ Wire colours follow the tables above.
 
 ### Notes
 
-- No I2C pull-ups on the board. The VL53L0X and most IMU breakouts carry their own.
+- No I2C pull-ups on the board. The VL53L0X and the GY-87 carry their own.
 - 12 V and the motor leads do not touch this board. They go straight to the MD10C terminals. Only the 12 V supply GND comes here.
 - The GND strips above and below the Black Pill meet through the Black Pill's own GND pins. Unplug the Black Pill and they are separate.
 - Rows J and R sit under the Black Pill edge. Keep them free, apart from the J cuts. Rows L–P sit under the board.

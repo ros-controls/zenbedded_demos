@@ -65,7 +65,7 @@ SIG = {v: k for k, v in PINS.items()}
 HEADERS = [
     ("hdr_tof", "VL53L0X", "#d9c6f2", U(8), -4,
      [("SDA", "SDA", "grey"), ("SCL", "SCL", "brown"), ("VIN", "3V3", "red"), ("GND", "GND", "black")], 2),
-    ("hdr_imu", "IMU \u2013 TBD", "#ffffff", U(8), 0,
+    ("hdr_imu", "GY-87 IMU", "#ffffff", U(8), 0,
      [("VCC", "3V3", "red"), ("GND", "GND", "black"), ("INT", "IMU_INT", "pink"),
       ("SDA", "SDA", "grey"), ("SCL", "SCL", "brown")], 1),
     ("hdr_enc_l", "Left\nencoder", "#ffe9a8", U(8), 5,

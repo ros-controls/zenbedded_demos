@@ -55,9 +55,9 @@ config GEARMOTOR_MOTOR_ENABLE
 
 config GEARMOTOR_IMU
 	bool "Read a 6-axis IMU from the imu0 devicetree alias"
-	default n
+	default y
 	help
-	  When disabled, the IMU state fields are zero and the orientation is
-	  the identity quaternion.
+	  When disabled, or when the IMU is not found at boot, the IMU state
+	  fields are zero and the orientation is the identity quaternion.
 
 source "Kconfig.zephyr"

@@ -63,7 +63,7 @@ DEVICES = [
      [("B", hx(5)), ("A", hx(6)), ("GND", hx(7)), ("VCC", hx(8))]),
     ("enc_r", "Right\nencoder", "#ffe9a8", -11, 6, "above",
      [("B", hx(9)), ("A", hx(10)), ("GND", hx(11)), ("VCC", hx(12))]),
-    ("imu", "IMU – TBD", "#ffffff", -21, 6, "above",
+    ("imu", "GY-87 IMU", "#ffffff", -21, 6, "above",
      [("GND", hx(-4)), ("VCC", hx(-2.5)), ("SDA", hx(-1)), ("SCL", hx(4.5)), ("INT", hx(6))]),
     ("psu", "12 V supply\nGND", "#f2d16b", 26, 6, "below", [("GND", hx(11))]),
     ("md_r", "Right MD10C", "#f4a6a6", 26, 6, "below", [("PWM", hx(22)), ("GND", hx(24)), ("DIR", hx(28))]),

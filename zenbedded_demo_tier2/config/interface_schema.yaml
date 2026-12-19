@@ -1,0 +1,12 @@
+state_interfaces:
+  motor_left:
+    position: float64
+    velocity: float64
+  motor_right:
+    position: float64
+    velocity: float64
+command_interfaces:
+  motor_left:
+    velocity: float64
+  motor_right:
+    velocity: float64

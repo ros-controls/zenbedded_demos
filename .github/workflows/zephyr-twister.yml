@@ -1,0 +1,62 @@
+name: Zephyr Twister
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  twister:
+    name: Tier 1 and Tier 2 on native_sim
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/ros-controls/zenbedded/zenbedded-dev:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      ZEPHYR_BASE: ${{ github.workspace }}/external/zephyr
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: zenbedded_demos
+          persist-credentials: false
+
+      - name: Prepare west workspace
+        run: |
+          west init -l zenbedded_demos
+          west update --narrow -o=--depth=1
+
+      - name: Build and run both demos
+        run: |
+          source /opt/ros/lyrical/setup.bash
+          west twister -p native_sim/native/64 \
+            -T zenbedded_demos/zenbedded_demo_tier1 \
+            -T zenbedded_demos/zenbedded_demo_tier2 \
+            --inline-logs
+
+      - name: Upload Twister diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twister-native-sim
+          path: |
+            twister-out/**/*.log
+            twister-out/twister.json
+            twister-out/twister.xml
+          retention-days: 7
+          if-no-files-found: ignore

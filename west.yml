@@ -1,0 +1,28 @@
+# Copyright (c) 2021 Nordic Semiconductor ASA
+# SPDX-License-Identifier: Apache-2.0
+
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    
+    - name: ros-controls
+      url-base: https://github.com/ros-controls
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.4.2
+      import:
+        path-prefix: external
+        name-allowlist:
+          - cmsis_6
+          - hal_espressif
+          - hal_stm32
+          - picolibc
+
+    - name: zenbedded
+      remote: ros-controls
+      revision: 0.1.0
+      import:
+        path-prefix: external

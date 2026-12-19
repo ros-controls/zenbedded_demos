@@ -1,0 +1,14 @@
+sample:
+  name: Zenbedded Tier 2 motor simulation
+tests:
+  sample.zenbedded.tier2:
+    tags: zenbedded
+    platform_allow: native_sim/native/64
+    required_snippets:
+      - zenbedded-native-sim
+    extra_configs:
+      - CONFIG_ZENBEDDED_TRANSPORT_DYNAMIC_PORT_OVERRIDE=y
+    harness: pytest
+    harness_config:
+      pytest_root:
+        - ../tests/test_tier2.py

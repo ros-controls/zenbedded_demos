@@ -51,7 +51,15 @@ config GEARMOTOR_RIGHT_MOTOR_INVERT
 
 config GEARMOTOR_MOTOR_ENABLE
 	bool "Drive the motors"
-	default n
+	default y
+
+config GEARMOTOR_RIGHT_MOTOR_ENABLE
+	bool "Drive the right motor"
+	default y
+	depends on GEARMOTOR_MOTOR_ENABLE
+	help
+	  Turn off to run with only the left motor connected. The right
+	  encoder is still read.
 
 config GEARMOTOR_IMU
 	bool "Read a 6-axis IMU from the imu0 devicetree alias"

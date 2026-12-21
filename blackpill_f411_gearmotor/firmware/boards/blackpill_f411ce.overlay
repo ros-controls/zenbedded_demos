@@ -83,3 +83,20 @@
 &spi1 {
 	status = "disabled";
 };
+
+/* Unplugged encoder inputs otherwise float and the decoders count noise. */
+&tim4_ch1_pb6 {
+	bias-pull-up;
+};
+
+&tim4_ch2_pb7 {
+	bias-pull-up;
+};
+
+&tim2_ch1_pa15 {
+	bias-pull-up;
+};
+
+&tim2_ch2_pb3 {
+	bias-pull-up;
+};

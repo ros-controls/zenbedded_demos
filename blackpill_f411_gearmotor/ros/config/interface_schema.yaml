@@ -1,0 +1,25 @@
+state_interfaces:
+  left_wheel_joint:
+    position: float64
+    velocity: float64
+  right_wheel_joint:
+    position: float64
+    velocity: float64
+  imu:
+    orientation.x: float64
+    orientation.y: float64
+    orientation.z: float64
+    orientation.w: float64
+    angular_velocity.x: float64
+    angular_velocity.y: float64
+    angular_velocity.z: float64
+    linear_acceleration.x: float64
+    linear_acceleration.y: float64
+    linear_acceleration.z: float64
+  range_sensor:
+    range: float64
+command_interfaces:
+  left_wheel_joint:
+    velocity: float64
+  right_wheel_joint:
+    velocity: float64

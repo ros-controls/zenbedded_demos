@@ -1,0 +1,102 @@
+/*
+ * Copyright 2026 ros-controls
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/delete-node/ &pwm4;
+
+/ {
+	zephyr,user {
+		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>,
+		       <&pwm3 4 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+		pwm-names = "left", "right";
+		dir-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>, <&gpiob 12 GPIO_ACTIVE_HIGH>;
+	};
+
+	aliases {
+		imu0 = &imu0;
+	};
+};
+
+&timers4 {
+	qdec_left: qdec {
+		compatible = "st,stm32-qdec";
+		status = "okay";
+		pinctrl-0 = <&tim4_ch1_pb6 &tim4_ch2_pb7>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>;
+		st,counts-per-revolution = <64>;
+		st,input-filter-level = <4>;
+	};
+};
+
+&timers2 {
+	status = "okay";
+
+	qdec_right: qdec {
+		compatible = "st,stm32-qdec";
+		status = "okay";
+		pinctrl-0 = <&tim2_ch1_pa15 &tim2_ch2_pb3>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>;
+		st,counts-per-revolution = <64>;
+		st,input-filter-level = <4>;
+	};
+};
+
+&timers3 {
+	status = "okay";
+
+	pwm3: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim3_ch4_pb1>;
+		pinctrl-names = "default";
+	};
+};
+
+&timers1 {
+	status = "okay";
+
+	pwm1: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim1_ch1_pa8>;
+		pinctrl-names = "default";
+	};
+};
+
+&i2c1 {
+	vl53l0x: vl53l0x@29 {
+		compatible = "st,vl53l0x";
+		reg = <0x29>;
+	};
+
+	/* GY-87: MPU6050 at 0x68. Its HMC5883L and BMP180 are not used. */
+	imu0: mpu6050@68 {
+		compatible = "invensense,mpu6050";
+		reg = <0x68>;
+		int-gpios = <&gpiob 13 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&spi1 {
+	status = "disabled";
+};
+
+/* Unplugged encoder inputs otherwise float and the decoders count noise. */
+&tim4_ch1_pb6 {
+	bias-pull-up;
+};
+
+&tim4_ch2_pb7 {
+	bias-pull-up;
+};
+
+&tim2_ch1_pa15 {
+	bias-pull-up;
+};
+
+&tim2_ch2_pb3 {
+	bias-pull-up;
+};

@@ -74,18 +74,41 @@ If the fake MCU stops for more than 200 ms (`state_timeout_ms`), the hardware go
 
 ## Tier 2 with the real board
 
-Not tried yet.
+Run on 2026-12-21 with an ST-Link V2 clone and the board on the laptop's USB.
 
-1. Build the firmware with the laptop locator, so the board connects to port 7449:
+1. Build the firmware with the laptop locator, so the board connects to port 7449. Add `-DCONFIG_GEARMOTOR_RIGHT_MOTOR_ENABLE=n` to drive the left motor only.
 
    ```sh
    west build -p always -b blackpill_f411ce -d build/tier2_laptop blackpill_f411_gearmotor/firmware \
      -- -DEXTRA_CONF_FILE="tier2.conf;laptop.conf"
-   west flash -d build/tier2_laptop -r openocd
    ```
 
-2. Plug in the board's USB. The board runs a DHCP server and gives the laptop `192.0.2.1`. NetworkManager picks it up on the new `enx…` interface if the connection uses DHCP (`ipv4.method auto`). Check with `nmcli device show <interface>`.
-3. Start the router as above. It listens on all addresses, so the board reaches it at `192.0.2.1:7449`.
-4. Launch with `zenoh_endpoint:=tcp/127.0.0.1:7449`, the same as for the fake MCU.
+2. Flash with OpenOCD directly. Run it from a fresh dev container (`docker compose run --rm`), because a running container does not see USB devices plugged in after it started.
+
+   ```sh
+   O=/zephyr_ws/zephyr-sdk-1.0.1/hosttools/sysroots/x86_64-pokysdk-linux/usr
+   $O/bin/openocd -s $O/share/openocd/scripts -f interface/stlink.cfg -c "transport select hla_swd" \
+     -f target/stm32f4x.cfg -c "adapter speed 1000" -c "reset_config none" \
+     -c "program build/tier2_laptop/zephyr/zephyr.hex verify reset exit"
+   ```
+
+   Don't use `west flash`. The board config resets through the NRST wire, which a 4-wire ST-Link doesn't have. The write then times out, or the chip stays halted after flashing.
+
+3. Plug in the board's USB. The board runs a DHCP server and gives the laptop `192.0.2.1` on a new `enx…` interface. Check with `ping 192.0.2.2`.
+4. Start the router as above. It listens on all addresses, so the board reaches it at `192.0.2.1:7449`.
+5. Start the board before the launch. Then launch with `zenoh_endpoint:=tcp/127.0.0.1:7449`, the same as for the fake MCU.
 
 Lift the wheels off the ground for the first run.
+
+Drive the wheels with `cmd_vel`. diff_drive brakes after 0.5 s without a command, so publish at a rate:
+
+```sh
+ros2 topic pub -r 10 -t 20 /diff_drive_controller/cmd_vel geometry_msgs/msg/TwistStamped "{twist: {linear: {x: 0.02}}}"
+```
+
+If the board stops sending state for 200 ms (unplugged, reset or reflashed), the hardware goes to error and all controllers stop. Once the board is back, re-activate without restarting:
+
+```sh
+ros2 control set_hardware_component_state diffdrive active
+ros2 control switch_controllers --activate joint_state_broadcaster diff_drive_controller imu_sensor_broadcaster range_sensor_broadcaster
+```

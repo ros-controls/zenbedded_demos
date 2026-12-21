@@ -70,6 +70,7 @@ def generate_launch_description():
                 package="controller_manager",
                 executable="spawner",
                 arguments=[
+                    "joint_state_broadcaster",
                     "diff_drive_controller",
                     "imu_sensor_broadcaster",
                     "range_sensor_broadcaster",
@@ -81,7 +82,7 @@ def generate_launch_description():
             Node(
                 package="controller_manager",
                 executable="spawner",
-                arguments=["diff_drive_controller", "--param-file", controllers],
+                arguments=["joint_state_broadcaster", "diff_drive_controller", "--param-file", controllers],
                 condition=IfCondition(tier1),
             ),
         ]

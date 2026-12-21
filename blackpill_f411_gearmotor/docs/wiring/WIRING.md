@@ -26,13 +26,31 @@ See [Breadboard layout](#breadboard-layout) for hole positions. All boxes other 
 
 The 12 V supply only feeds the MD10C POWER terminals. Never connect it to the Black Pill 5V or 3V3 pins, and never feed motor current through USB.
 
-## Left motor (old single motor)
+## Motor drivers: Cytron MD10C Rev 3.0
+
+Set up both drivers the same way. Values are from the manual, `docs/datasheets/cytron_md10c.pdf`.
+
+- Power: set the supply select to **board supply**. The MD10C then runs its logic from the 12 V on POWER+ and POWER−. Leave VIN unconnected.
+- Control: one 3-wire cable per driver into the input header. Pin 1 GND, pin 2 PWM, pin 3 DIR.
+- Motor: MA and MB to the motor's red and black leads.
+- Mode: sign-magnitude. PWM sets the speed, DIR the direction. The firmware sends 20 kHz, the MD10C maximum.
+- Logic levels: high is 3 V to 5.5 V, low is 0 V to 0.5 V. The Black Pill's 3.3 V outputs fit.
+
+| PWM | DIR | Output A | Output B |
+|---|---|---|---|
+| Low | any | Low | Low |
+| High | Low | High | Low |
+| High | High | Low | High |
+
+With PWM low both outputs are low, so the motor brakes. The 10 kΩ pull-downs keep it there while the Black Pill resets.
+
+## Left motor
 
 | Black Pill | Device pin | Wire | Notes |
 |---|---|---|---|
-| PA8 | Left MD10C PWM | orange | TIM1_CH1, 20 kHz |
-| PB0 | Left MD10C DIR | purple | GPIO |
-| GND | Left MD10C GND | black | MD10C logic ground |
+| PA8 | Left MD10C PWM | orange | Input header pin 2. TIM1_CH1, 20 kHz |
+| PB0 | Left MD10C DIR | purple | Input header pin 3. GPIO |
+| GND | Left MD10C GND | black | Input header pin 1 |
 | PA8 | 10 kΩ to GND | – | Pull-down, keeps the motor off during reset |
 | PB6 | Left encoder A | yellow | TIM4_CH1 |
 | PB7 | Left encoder B | white | TIM4_CH2 |
@@ -45,9 +63,9 @@ The 12 V supply only feeds the MD10C POWER terminals. Never connect it to the Bl
 
 | Black Pill | Device pin | Wire | Notes |
 |---|---|---|---|
-| PB1 | Right MD10C PWM | orange | TIM3_CH4, 20 kHz |
-| PB12 | Right MD10C DIR | purple | GPIO |
-| GND | Right MD10C GND | black | MD10C logic ground |
+| PB1 | Right MD10C PWM | orange | Input header pin 2. TIM3_CH4, 20 kHz |
+| PB12 | Right MD10C DIR | purple | Input header pin 3. GPIO |
+| GND | Right MD10C GND | black | Input header pin 1 |
 | PB1 | 10 kΩ to GND | – | Pull-down, keeps the motor off during reset |
 | PA15 | Right encoder A | yellow | TIM2_CH1 |
 | PB3 | Right encoder B | white | TIM2_CH2 |
@@ -57,6 +75,8 @@ The 12 V supply only feeds the MD10C POWER terminals. Never connect it to the Bl
 | – | Right MD10C MB → motor M2 | black | Motor power lead |
 
 The right motor is mirrored. Wire it the same way as the left one. Firmware Kconfig options invert its encoder and direction.
+
+To run with the left motor only, build with `-DCONFIG_GEARMOTOR_RIGHT_MOTOR_ENABLE=n`. The right PWM then stays low and the right encoder is still read.
 
 The encoder colours are the Pololu cable colours. Motor leads: red and black.
 
@@ -98,7 +118,7 @@ Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is 
 - The encoder needs at least 3.5 V, so it runs from the 5V pin (USB VBUS). 3V3 is too low. It powers up and down with the MCU.
 - Encoder outputs swing to 5 V. PB6, PB7, PA15 and PB3 are 5 V tolerant (FT). FT pins only tolerate 5 V while the MCU is powered.
 - PA15 and PB3 are JTAG pins. They are free because debug is SWD only.
-- The MD10C needs at least 3 V for logic high. The F411 drives about 2.9 V or more at 8 mA, and the MD10C input draws far less. A 74AHCT125 buffer is the fallback.
+- The MD10C needs at least 3 V for logic high. The F411 drives about 2.9 V or more at 8 mA, and the MD10C input draws far less, so it stays close to 3.3 V. A 74AHCT125 buffer is the fallback if a driver ignores the signal.
 - Put a 10 kΩ pull-down from each PWM pin (PA8, PB1) to GND, so the motors stay off while the MCU resets.
 - All grounds meet at the Black Pill GND: both MD10C logic GNDs, both encoders, the sensors and the 12 V supply negative.
 - Keep clear of PA0, PB5, PA6/PA7, PA9/PA10, PC13 and PB2. PA11/PA12 are USB. PA13/PA14 are SWD for the ST-Link.

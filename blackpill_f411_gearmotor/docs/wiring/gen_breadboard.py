@@ -110,10 +110,10 @@ WIRES = [
     ("12 V supply GND", "GND", "black", [hole("X", 11), dev("psu", "GND")]),
 ]
 
-# 5k pull-downs: (key, title, leg 1, leg 2, net 1)
+# 10k pull-downs: (key, title, leg 1, leg 2, net 1)
 RESISTORS = [
-    ("r_pd_l", "5k pull-down, left PWM", hole("J", 15), hole("Z", 15), "L_PWM"),
-    ("r_pd_r", "5k pull-down, right PWM", hole("E", 22), hole("E", 26), "R_PWM"),
+    ("r_pd_l", "10k pull-down, left PWM", hole("J", 15), hole("Z", 15), "L_PWM"),
+    ("r_pd_r", "10k pull-down, right PWM", hole("E", 22), hole("E", 26), "R_PWM"),
 ]
 
 RAIL_USE = {"Z": "GND", "Y": "5V", "X": "GND", "W": "not used"}
@@ -299,11 +299,11 @@ def resistor_part(key, title, a, b):
     if ya == yb:
         w, h = (xb - xa) / 10.0 + 0.1, 0.1
         legs = [("1", (0.05, 0.05)), ("2", (w - 0.05, 0.05))]
-        texts = [(500 * w, 70, 40, "5k")]
+        texts = [(500 * w, 70, 40, "10k")]
     else:
         w, h = 0.1, abs(yb - ya) / 10.0 + 0.1
         legs = [("1", (0.05, h - 0.05)), ("2", (0.05, 0.05))]
-        texts = [(50, 500 * h + 12, 28, "5k")]
+        texts = [(50, 500 * h + 12, 28, "10k")]
     part = GridPart(key, title, "#e6c690", w, h, legs, texts)
     return part, (min(xa, xb) - 0.5, min(ya, yb) - 0.5)
 

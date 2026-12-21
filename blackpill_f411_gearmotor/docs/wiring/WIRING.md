@@ -33,7 +33,7 @@ The 12 V supply only feeds the MD10C POWER terminals. Never connect it to the Bl
 | PA8 | Left MD10C PWM | orange | TIM1_CH1, 20 kHz |
 | PB0 | Left MD10C DIR | purple | GPIO |
 | GND | Left MD10C GND | black | MD10C logic ground |
-| PA8 | 5 kΩ to GND | – | Pull-down, keeps the motor off during reset |
+| PA8 | 10 kΩ to GND | – | Pull-down, keeps the motor off during reset |
 | PB6 | Left encoder A | yellow | TIM4_CH1 |
 | PB7 | Left encoder B | white | TIM4_CH2 |
 | 5V | Left encoder Vcc | blue | |
@@ -48,7 +48,7 @@ The 12 V supply only feeds the MD10C POWER terminals. Never connect it to the Bl
 | PB1 | Right MD10C PWM | orange | TIM3_CH4, 20 kHz |
 | PB12 | Right MD10C DIR | purple | GPIO |
 | GND | Right MD10C GND | black | MD10C logic ground |
-| PB1 | 5 kΩ to GND | – | Pull-down, keeps the motor off during reset |
+| PB1 | 10 kΩ to GND | – | Pull-down, keeps the motor off during reset |
 | PA15 | Right encoder A | yellow | TIM2_CH1 |
 | PB3 | Right encoder B | white | TIM2_CH2 |
 | 5V | Right encoder Vcc | blue | |
@@ -99,7 +99,7 @@ Most breakouts carry their own I2C pull-ups. Check that the combined pull-up is 
 - Encoder outputs swing to 5 V. PB6, PB7, PA15 and PB3 are 5 V tolerant (FT). FT pins only tolerate 5 V while the MCU is powered.
 - PA15 and PB3 are JTAG pins. They are free because debug is SWD only.
 - The MD10C needs at least 3 V for logic high. The F411 drives about 2.9 V or more at 8 mA, and the MD10C input draws far less. A 74AHCT125 buffer is the fallback.
-- Put a 5 kΩ pull-down from each PWM pin (PA8, PB1) to GND, so the motors stay off while the MCU resets. Any value from 1 kΩ to 100 kΩ works; 5 kΩ is a good middle.
+- Put a 10 kΩ pull-down from each PWM pin (PA8, PB1) to GND, so the motors stay off while the MCU resets.
 - All grounds meet at the Black Pill GND: both MD10C logic GNDs, both encoders, the sensors and the 12 V supply negative.
 - Keep clear of PA0, PB5, PA6/PA7, PA9/PA10, PC13 and PB2. PA11/PA12 are USB. PA13/PA14 are SWD for the ST-Link.
 
@@ -150,8 +150,8 @@ Rails in the Fritzing part run the full length. Many real full-size boards split
 | Part | Holes | Notes |
 |---|---|---|
 | Black Pill | G10–G29 and C10–C29 | USB-C to the right. G10 = 3V3 … G29 = B12. C10 = VB … C29 = 5V. |
-| 5 kΩ, left PWM pull-down | J25–Z25 | A8 to GND. Stands over rail Y, which it does not touch. |
-| 5 kΩ, right PWM pull-down | E32–E36 | B1 to GND. |
+| 10 kΩ, left PWM pull-down | J25–Z25 | A8 to GND. Stands over rail Y, which it does not touch. |
+| 10 kΩ, right PWM pull-down | E32–E36 | B1 to GND. |
 
 The Black Pill covers rows B–H of columns 9–30. Keep those holes empty. Each pin has holes I and J free above it and hole A below it.
 
@@ -217,7 +217,7 @@ The IMU SDA wire crosses the VL53L0X VIN wire once, just above the top edge at c
 
 1. Plug in the Black Pill with USB-C to the right.
 2. Fit jumpers 1–3 and check the rails with a meter: GND, 5V and 3V3 must not be shorted.
-3. Fit jumpers 4–9 and the two 5 kΩ resistors.
+3. Fit jumpers 4–9 and the two 10 kΩ resistors.
 4. Wire the devices.
 
 ### Notes
@@ -293,8 +293,8 @@ Headers are male pin headers. Pins are listed left to right.
 | Right MD10C header, 1×3 | C25–C27 | DIR, PWM, GND |
 | Left MD10C header, 1×3 | C28–C30 | DIR, PWM, GND |
 | 12 V supply GND header, 1×1 | Y30 | GND |
-| 5 kΩ, left PWM pull-down | H21–H27 | A8 to GND |
-| 5 kΩ, right PWM pull-down | S20–S24 | B1 to GND |
+| 10 kΩ, left PWM pull-down | H21–H27 | A8 to GND |
+| 10 kΩ, right PWM pull-down | S20–S24 | B1 to GND |
 
 Power strips:
 
@@ -309,7 +309,7 @@ Wire colours follow the tables above.
 1. Make the 25 cuts on the copper side. Mind the mirror: strip 1 is on the right.
 2. Check each cut with a meter. K and Q of the same strip must be open.
 3. Solder the 14 links.
-4. Solder the two 5 kΩ resistors.
+4. Solder the two 10 kΩ resistors.
 5. Solder the 2×20 female sockets for the Black Pill.
 6. Solder the pin headers.
 7. With nothing plugged in, check that GND, 5V and 3V3 are not shorted to each other.

@@ -80,10 +80,10 @@ HEADERS = [
      [("GND", "GND", "black")], 0),
 ]
 
-# 10k pull-downs: (key, title, row, column a, column b, net a)
+# 5k pull-downs: (key, title, row, column a, column b, net a)
 RESISTORS = [
-    ("r_pd_l", "10k pull-down, left PWM", U(3), 15, 21, "L_PWM"),
-    ("r_pd_r", "10k pull-down, right PWM", D(2), 14, 18, "R_PWM"),
+    ("r_pd_l", "5k pull-down, left PWM", U(3), 15, 21, "L_PWM"),
+    ("r_pd_r", "5k pull-down, right PWM", D(2), 14, 18, "R_PWM"),
 ]
 
 # Wire links on the component side: (net, colour, row, column a, column b). All run along a hole row.
@@ -168,7 +168,7 @@ def make_device(key, title, fill, pins, below=False):
 def make_resistor(key, title, row, ca, cb):
     span = cb - ca
     w = 0.1 * (span + 1)
-    texts = [(w * 500, 62, 34, "10k")]
+    texts = [(w * 500, 62, 34, "5k")]
     part = GridPart(key, title, "#e6c690", w, 0.1, [("1", (0.05, 0.05)), ("2", (w - 0.05, 0.05))], texts)
     return part, (X(ca), row), [(X(ca), row), (X(cb), row)]
 

@@ -149,7 +149,7 @@ int main()
     if (wheels_ok)
     {
       wheel_update(left, left_cmd, drive);
-      wheel_update(right, right_cmd, drive);
+      wheel_update(right, right_cmd, drive && IS_ENABLED(CONFIG_GEARMOTOR_RIGHT_MOTOR_ENABLE));
     }
     const double range = range_latest_m();
     transport_write_state(GearmotorState{

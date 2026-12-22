@@ -6,22 +6,31 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
 
     servo_position_controller:
-      type: example_1/ServoPositionController
+      type: joint_trajectory_controller/JointTrajectoryController
 
 servo_position_controller:
   ros__parameters:
-    component_name: servo_joint
-    cmd_interface_name: position
-    amplitude: 1.57079632679
-    frequency: 0.2
-    offset: 1.57079632679
+    joints:
+      - servo_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
 
-example_1_tier1:
+example_1_tier1_sweep:
   ros__parameters:
     topic_name: "/zenbedded/example_1/cmd"
     joint_name: "servo_joint"
     interface_name: "position"
-    amplitude: 1.57079632679
-    frequency: 0.2
-    offset: 1.57079632679
+    min_position: 0.0
+    max_position: 3.141592653589793
+    sweep_period: 10.0
     publish_rate: 50.0
+
+example_1_tier2_sweep:
+  ros__parameters:
+    action_name: "/servo_position_controller/follow_joint_trajectory"
+    joint_name: "servo_joint"
+    min_position: 0.0
+    max_position: 3.141592653589793
+    sweep_period: 10.0

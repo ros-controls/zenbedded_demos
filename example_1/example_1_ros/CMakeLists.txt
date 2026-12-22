@@ -7,40 +7,34 @@ if(NOT CMAKE_CXX_STANDARD)
 endif()
 
 find_package(ament_cmake REQUIRED)
-find_package(controller_interface REQUIRED)
-find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rclcpp_lifecycle REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(control_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 
-add_library(zenbedded_example_1 SHARED src/example_1_tier2.cpp)
-target_include_directories(zenbedded_example_1 PRIVATE include)
-target_link_libraries(zenbedded_example_1
-  PUBLIC
-  controller_interface::controller_interface
-  pluginlib::pluginlib
-  rclcpp::rclcpp
-  rclcpp_lifecycle::rclcpp_lifecycle
-)
-pluginlib_export_plugin_description_file(controller_interface example_1_controller.xml)
-
-add_executable(example_1_tier1 src/example_1_tier1.cpp)
-target_include_directories(example_1_tier1 PRIVATE include)
-target_link_libraries(example_1_tier1
+add_executable(example_1_tier1_sweep src/example_1_sweep.cpp)
+target_compile_definitions(example_1_tier1_sweep PRIVATE EXAMPLE_1_SWEEP_TIER1)
+target_link_libraries(example_1_tier1_sweep
   PRIVATE
   rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
   ${control_msgs_TARGETS}
+  ${trajectory_msgs_TARGETS}
 )
 
-install(DIRECTORY include/ DESTINATION include)
-install(TARGETS zenbedded_example_1
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
+add_executable(example_1_tier2_sweep src/example_1_sweep.cpp)
+target_compile_definitions(example_1_tier2_sweep PRIVATE EXAMPLE_1_SWEEP_TIER2)
+target_link_libraries(example_1_tier2_sweep
+  PRIVATE
+  rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
+  ${control_msgs_TARGETS}
+  ${trajectory_msgs_TARGETS}
 )
-install(TARGETS example_1_tier1
+
+install(TARGETS example_1_tier1_sweep example_1_tier2_sweep
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
-install(FILES example_1_controller.xml DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY urdf config launch DESTINATION share/${PROJECT_NAME})
 
 ament_package()

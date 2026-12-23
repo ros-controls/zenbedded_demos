@@ -1,0 +1,29 @@
+<launch>
+  <arg name="use_rqt_plot" default="true"/>
+  <arg name="use_sweep" default="true"/>
+
+  <let name="robot_description"
+       value="$(command 'xacro $(find-pkg-share zenbedded_example_1)/urdf/example_1.urdf')"/>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" value="$(var robot_description)"/>
+  </node>
+
+  <node pkg="controller_manager" exec="ros2_control_node" output="screen">
+    <param name="robot_description" value="$(var robot_description)"/>
+    <param from="$(find-pkg-share zenbedded_example_1)/config/controllers.yaml"/>
+  </node>
+
+  <node pkg="controller_manager" exec="spawner"
+        args="servo_position_controller joint_state_broadcaster --param-file $(find-pkg-share zenbedded_example_1)/config/controllers.yaml"
+        output="screen"/>
+
+  <node pkg="zenbedded_example_1" exec="example_1_tier2_sweep" output="screen"
+        if="$(var use_sweep)">
+    <param from="$(find-pkg-share zenbedded_example_1)/config/controllers.yaml"/>
+  </node>
+
+  <node pkg="rqt_plot" exec="rqt_plot" name="rqt_plot_tier2" output="screen"
+        args="/joint_states/position[0]"
+        if="$(var use_rqt_plot)"/>
+</launch>

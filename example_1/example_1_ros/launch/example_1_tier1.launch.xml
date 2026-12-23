@@ -1,0 +1,13 @@
+<launch>
+  <arg name="use_rqt_plot" default="true"/>
+  <arg name="use_sweep" default="true"/>
+
+  <node pkg="zenbedded_example_1" exec="example_1_tier1_sweep" output="screen">
+    <param from="$(find-pkg-share zenbedded_example_1)/config/controllers.yaml"/>
+    <param name="use_sweep" value="$(var use_sweep)"/>
+  </node>
+
+  <node pkg="rqt_plot" exec="rqt_plot" name="rqt_plot_tier1" output="screen"
+        args="/zenbedded/example_1/state/position[0] /zenbedded/example_1/cmd/values[0]"
+        if="$(var use_rqt_plot)"/>
+</launch>

@@ -1,0 +1,3 @@
+sample:
+  name: Zenbedded Example 1 (Tier 1)
+  description: Servo position control over Zenoh with ROS 2 JointCommand/JointState

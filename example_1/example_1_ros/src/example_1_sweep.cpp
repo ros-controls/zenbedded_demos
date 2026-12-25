@@ -1,11 +1,24 @@
-#include "control_msgs/action/follow_joint_trajectory.hpp"
-#include "control_msgs/msg/joint_command.hpp"
+// Copyright 2026 Open Source Robotics Foundation, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 #include <chrono>
 #include <cmath>
 #include <functional>
 #include <string>
 
+#include "control_msgs/action/follow_joint_trajectory.hpp"
+#include "control_msgs/msg/joint_command.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
@@ -40,9 +53,10 @@ public:
 
     RCLCPP_INFO(
       this->get_logger(),
-      "Example1Tier1SweepNode: topic='%s' joint='%s' iface='%s' min=%.3f max=%.3f period=%.1f rate=%.1f sweep=%d",
-      topic_name_.c_str(), joint_name_.c_str(), interface_name_.c_str(), min_position_, max_position_,
-      sweep_period_, publish_rate_, use_sweep_ ? 1 : 0);
+      "Example1Tier1SweepNode: topic='%s' joint='%s' iface='%s' min=%.3f max=%.3f "
+      "period=%.1f rate=%.1f sweep=%d",
+      topic_name_.c_str(), joint_name_.c_str(), interface_name_.c_str(), min_position_,
+      max_position_, sweep_period_, publish_rate_, use_sweep_ ? 1 : 0);
   }
 
 private:
@@ -219,7 +233,7 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-}
+}  // namespace example_1_controller
 
 #if defined(EXAMPLE_1_SWEEP_TIER1)
 using SweepNode = example_1_controller::Example1Tier1SweepNode;

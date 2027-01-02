@@ -1,10 +1,10 @@
-name: Lyrical Binary Build
-# description: 'Build & test all dependencies from released (binary) packages.'
+name: Lyrical Semi-Binary Build
+# description: 'Build & test with upstream dependencies from source and the rest from released (binary) packages.'
 
 on:
   workflow_dispatch:
   pull_request:
-    paths: &lyrical_binary_paths
+    paths: &lyrical_semi_binary_paths
       - '**.hpp'
       - '**.h'
       - '**.cpp'
@@ -12,13 +12,13 @@ on:
       - '**.yaml'
       - '**.xml'
       - '**.urdf'
-      - '.github/workflows/lyrical-binary-build.yml'
+      - '.github/workflows/lyrical-semi-binary-build.yml'
       - 'zenbedded_demos.repos'
       - '**/CMakeLists.txt'
   push:
     branches:
       - master
-    paths: *lyrical_binary_paths
+    paths: *lyrical_semi_binary_paths
 
 concurrency:
   # PR runs share a group per PR, so a new push cancels the superseded run.
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  binary:
+  semi_binary:
     uses: ros-controls/ros2_control_ci/.github/workflows/reusable-industrial-ci-with-cache.yml@master
     strategy:
       fail-fast: false

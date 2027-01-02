@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<!--
+Copyright 2026 ros-controls
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="diffdrive">
+  <xacro:arg name="tier" default="2"/>
+  <xacro:arg name="mock" default="false"/>
+  <xacro:arg name="zenoh_endpoint" default="tcp/127.0.0.1:7447"/>
+
+  <xacro:property name="wheel_separation" value="0.2"/>
+  <xacro:property name="mock" value="${'$(arg mock)' == 'true'}"/>
+  <xacro:property name="tier" value="$(arg tier)"/>
+
+  <link name="base_link"/>
+  <link name="left_wheel"/>
+  <link name="right_wheel"/>
+  <link name="range_link"/>
+  <link name="imu_link"/>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0 ${wheel_separation/2} 0" rpy="-${pi/2} 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0 -${wheel_separation/2} 0" rpy="-${pi/2} 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:if value="${not mock and tier == 1}">
+    <joint name="range_joint" type="prismatic">
+      <parent link="base_link"/>
+      <child link="range_link"/>
+      <origin xyz="0.1 0 0.05" rpy="0 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="0.0" upper="2.0" effort="0" velocity="0"/>
+    </joint>
+  </xacro:if>
+  <xacro:unless value="${not mock and tier == 1}">
+    <joint name="range_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="range_link"/>
+      <origin xyz="0.1 0 0.05" rpy="0 0 0"/>
+    </joint>
+  </xacro:unless>
+
+  <xacro:macro name="wheel" params="name">
+    <joint name="${name}">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="state" params="name initial">
+    <state_interface name="${name}">
+      <xacro:if value="${mock}">
+        <param name="initial_value">${initial}</param>
+      </xacro:if>
+    </state_interface>
+  </xacro:macro>
+
+  <ros2_control name="diffdrive" type="system">
+    <hardware>
+      <xacro:if value="${mock}">
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="calculate_dynamics">true</param>
+      </xacro:if>
+      <xacro:if value="${not mock and tier == 2}">
+        <plugin>zenbedded_hardware_interface/ZenbeddedHardware</plugin>
+        <param name="zenoh_endpoint">$(arg zenoh_endpoint)</param>
+        <param name="state_topic">zenbedded/diffdrive/state</param>
+        <param name="command_topic">zenbedded/diffdrive/cmd</param>
+        <param name="schema_path">$(find zenbedded_blackpill_gearmotor)/config/interface_schema.yaml</param>
+        <param name="state_timeout_ms">200</param>
+      </xacro:if>
+      <xacro:if value="${not mock and tier == 1}">
+        <plugin>joint_command_topic_hardware_interface/JointCommandTopicSystem</plugin>
+        <param name="joint_states_topic">/zenbedded/gearmotor/joint_states</param>
+        <param name="joint_commands_topic">/zenbedded/gearmotor/joint_commands</param>
+        <param name="trigger_joint_command_threshold">-1</param>
+      </xacro:if>
+    </hardware>
+    <xacro:wheel name="left_wheel_joint"/>
+    <xacro:wheel name="right_wheel_joint"/>
+    <xacro:if value="${not mock and tier == 1}">
+      <!-- JointCommandTopicSystem only reads joints, so tier 1 carries the range as a joint position and has no IMU. -->
+      <joint name="range_joint">
+        <state_interface name="position"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${not mock and tier == 1}">
+      <sensor name="imu">
+        <xacro:state name="orientation.x" initial="0.0"/>
+        <xacro:state name="orientation.y" initial="0.0"/>
+        <xacro:state name="orientation.z" initial="0.0"/>
+        <xacro:state name="orientation.w" initial="1.0"/>
+        <xacro:state name="angular_velocity.x" initial="0.0"/>
+        <xacro:state name="angular_velocity.y" initial="0.0"/>
+        <xacro:state name="angular_velocity.z" initial="0.0"/>
+        <xacro:state name="linear_acceleration.x" initial="0.0"/>
+        <xacro:state name="linear_acceleration.y" initial="0.0"/>
+        <xacro:state name="linear_acceleration.z" initial="9.81"/>
+      </sensor>
+      <sensor name="range_sensor">
+        <xacro:state name="range" initial="1.0"/>
+      </sensor>
+    </xacro:unless>
+  </ros2_control>
+</robot>

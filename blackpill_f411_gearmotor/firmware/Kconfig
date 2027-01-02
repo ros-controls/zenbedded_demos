@@ -1,0 +1,71 @@
+# Copyright 2026 ros-controls
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Black Pill gearmotor"
+
+config GEARMOTOR_CONTROL_HZ
+	int "Control loop rate in Hz"
+	default 1000
+
+config GEARMOTOR_PUBLISH_HZ
+	int "State publish rate in Hz"
+	default 100
+
+config GEARMOTOR_CMD_TIMEOUT_MS
+	int "Stop the motor when no command arrives for this long, in ms"
+	default 100
+
+config GEARMOTOR_VELOCITY_WINDOW_MS
+	int "Velocity estimator window in ms"
+	default 20
+
+config GEARMOTOR_PID_KP_MILLI
+	int "PID proportional gain, times 1000"
+	default 500
+
+config GEARMOTOR_PID_KI_MILLI
+	int "PID integral gain, times 1000"
+	default 2000
+
+config GEARMOTOR_PID_KD_MILLI
+	int "PID derivative gain, times 1000"
+	default 0
+
+config GEARMOTOR_ENCODER_INVERT
+	bool "Invert the left encoder count direction"
+	default n
+
+config GEARMOTOR_RIGHT_ENCODER_INVERT
+	bool "Invert the right encoder count direction"
+	default y
+	help
+	  The right wheel is mirrored, so its encoder counts backwards when the
+	  robot drives forward.
+
+config GEARMOTOR_RIGHT_MOTOR_INVERT
+	bool "Invert the right motor direction"
+	default y
+	help
+	  The right wheel is mirrored, so a positive duty must spin its motor
+	  the other way.
+
+config GEARMOTOR_MOTOR_ENABLE
+	bool "Drive the motors"
+	default y
+
+config GEARMOTOR_RIGHT_MOTOR_ENABLE
+	bool "Drive the right motor"
+	default y
+	depends on GEARMOTOR_MOTOR_ENABLE
+	help
+	  Turn off to run with only the left motor connected. The right
+	  encoder is still read.
+
+config GEARMOTOR_IMU
+	bool "Read a 6-axis IMU from the imu0 devicetree alias"
+	default y
+	help
+	  When disabled, or when the IMU is not found at boot, the IMU state
+	  fields are zero and the orientation is the identity quaternion.
+
+source "Kconfig.zephyr"
